@@ -39,14 +39,34 @@ maNR
 ```
 ## ARMA(p, q)
 
-For now mixed autoregressive and moving average process, abbreviated as ARMA(p, q) can be estimated by maximum likelihood using the Newton-Raphson
-procedure. Both p and q have to be greater than 0.
+Mixed autoregressive and moving average process, abbreviated as ARMA(p, q) can be estimated by maximum likelihood using the Newton-Raphson procedure or Markovian state space representation. Both p and q have to be greater than 0.
+
+### Newton-Raphson ML
+
 This estimation method was proposed by Åström and Torsten[^2] and specifically this implementation follows 
 the method proposed by Anderson[^1], for that reason the parameter ``\phi`` are denoted here as ``\beta`` and the parameters ``\theta`` as ``\alpha``,
 as in the original paper. Normally, the algorithm converges very fast within 4 to 8 iterations, but sometimes the algorithm becomes unstable which could lead in this implementation to a singular matrix execption. In that case, choosing different starting points for the parameters can help to find a stable solution.
 
 ```@docs
 armaNR
+```
+
+### Markovian state space ML
+
+```@docs
+armaJones
+```
+
+## Stationarity 
+
+```@docs
+arStationary
+```
+
+## Infinite Moving Average
+
+```@docs
+calPsi
 ```
 
 

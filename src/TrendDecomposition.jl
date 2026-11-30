@@ -16,7 +16,8 @@ include("arEstimation.jl")
 include("spectralAnalysis.jl")
 include("bandPass.jl")
 include("stochastic.jl")
-include("ARMA.jl")
+include("nrARMA.jl")
+include("stateARMA.jl")
 
 greet() = print("Hello World!")
 
@@ -59,6 +60,10 @@ export
     armaNR,
     maNR,
     armaForecast,
-    maForecast
+    maForecast,
+
+    armaJones,
+    calPsi,
+    arStationary
 
 end # module
