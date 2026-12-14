@@ -316,6 +316,34 @@ end
     f == coef * y[end] .+ (mean(y) * (1 .- coef))
     armaForecast(y, [0.0], [0.5]) == maForecast(y, [0.5])
 
-   
+
+    @test arStationary([1.2, 3.0]) == false
+    @test arStationary([0.2, .5]) == true
+
+    Y = [3.24, 1.643, 2.521, 3.122, 3.788, 2.706, 4.016, 5.656,
+         6.467, 7.047, 4.284, 2.587, -0.421, 0.149, -1.012]
+
+    ϕ1, θ1, _ = armaJones(Y, 1, 2, method=:LBFGS)
+    ϕ2, θ2, _ = armaJones(Y, 1, 2)
+    ϕ3, θ3, _ = armaJones(Y, 1, 2, method=:Box)
+
+    @test isapprox(ϕ1, ϕ2, atol=0.01)
+    @test isapprox(θ1, θ2, atol=0.01)
     
+    @test isapprox(θ1, θ3, atol=0.01)
+    @test isapprox(ϕ1, ϕ3, atol=0.01)
+
+    @test_throws ArgumentError armaJones(Y, 1, 2, method=:else)
+    
+    
+    a = [0.8]
+    b = [0.6, 0.58]
+    c = calPsi(1, 2, a, b)
+    S = TrendDecomposition.manCov(1, 2, a, b, c)
+
+    T = [10.988 10.202 8.742;
+     10.202 9.988 8.802;
+        8.742 8.802 8.082]
+
+    @test isapprox(T, S, atol=0.1)
 end

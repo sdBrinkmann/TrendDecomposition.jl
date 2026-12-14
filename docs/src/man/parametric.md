@@ -45,17 +45,58 @@ Mixed autoregressive and moving average process, abbreviated as ARMA(p, q) can b
 
 This estimation method was proposed by Åström and Torsten[^2] and specifically this implementation follows 
 the method proposed by Anderson[^1], for that reason the parameter ``\phi`` are denoted here as ``\beta`` and the parameters ``\theta`` as ``\alpha``,
-as in the original paper. Normally, the algorithm converges very fast within 4 to 8 iterations, but sometimes the algorithm becomes unstable which could lead in this implementation to a singular matrix execption. In that case, choosing different starting points for the parameters can help to find a stable solution.
+as in the original paper. The algorithms runs a multiple faster when using julia multi-threaded. 
+
+Normally, the algorithm converges very fast within 4 to 8 iterations, but sometimes the algorithm becomes unstable which could lead in this implementation to a singular matrix execption. In that case, choosing different starting points for the parameters can help to find a stable solution.
+
+
+[^1]:
+	> Anderson, T. W. (1977). Estimation for autoregressive moving average models in the time and frequency domains. The Annals of Statistics, 5(5), 842-865.
+	
+[^2]:
+	> Åström, K. J., & Torsten, B. (1965). Numerical identification of linear dynamic systems from normal operating records. IFAC Proceedings Volumes, 2(2), 96-111.
+
 
 ```@docs
 armaNR
 ```
 
-### Markovian state space ML
+### State-Space ML
+
+A so called Markovian representation is used to estimate an ARMA(p, q) model by maximum likelihood (ML). 
+The ML function is derived by using the Kalman recursion as explained by Jones[^3] and allows also for missing observations.
+
+The initial covariance matrix is calculated as proposed by Akaike[^4].
+
+For optimization the optim.jl package is used and serveral methods - `:NelderMead`, `:LBFGS`, `:Box` - can be choosen. Most methods use the so called Jones reparametrization, except the box constrained method `:Box`, which
+restrains the parameter space between -1.0 and 1.0.
+
+Two time series textbooks, one by Box, Jenkins et al.[^5] and the other by Fuller[^6], give a short and
+concise explanation of the specific state-space representation used here.  
+
+[^3]: 
+	> Jones, R. H. (1980). Maximum likelihood fitting of ARMA models to time series with missing observations. Technometrics, 22(3), 389-395.
+	
+[^4]:
+	> Akaike, H. (1978). Covariance matrix computation of the state variable of a stationary Gaussian process. In Selected Papers of Hirotugu Akaike (pp. 249-254). New York, NY: Springer New York.
+	
+[^5]: 
+	> Box, G. E. P., Jenkins, G. M., & Reinsel, G. C. (2008). Time series analysis: Forecasting and control (4th ed.). John Wiley & Sons.
+
+[^6]:
+	>Fuller, W. A. (1996). Introduction to Statistical Time Series. -- 2nd ed. John Wiley & Sons
 
 ```@docs
 armaJones
 ```
+
+## Missing Observations
+
+The function `armaJones` can handle missing observations as long as they are encoded as NaN in a generic `Vector{T}`. 
+For now the method to get the initial parameters cannot handle missing observations, so a vector with
+an inital estimator for the autoregressive parameters ``\phi`` have to be supplied in likewise manner: 
+`armaJones(y_with_NaN, 2, q, ϕ=[0.1, 0.2])`
+
 
 ## Stationarity 
 
@@ -65,13 +106,18 @@ arStationary
 
 ## Infinite Moving Average
 
+A stationary time series ``y_t`` as defined above can be alternativly written as an 
+infinite moving average as 
+
+```math
+	y_{t} = \sum_{i=0}^{\infty} \psi_{i} \epsilon_{t-i},
+```
+
+where generally ``\psi_{0}`` is defined as ``1``. 
+`calPsi` calculates the first i=1 to i=max(p, q) parameters ``\psi_{i}`` (excluding ``\psi_{0}``),
+given the parameter vectors ``\phi`` and ``\theta``.
+
 ```@docs
 calPsi
 ```
 
-
-[^1]:
-	> Anderson, T. W. (1977). Estimation for autoregressive moving average models in the time and frequency domains. The Annals of Statistics, 5(5), 842-865.
-	
-[^2]:
-	> Åström, K. J., & Torsten, B. (1965). Numerical identification of linear dynamic systems from normal operating records. IFAC Proceedings Volumes, 2(2), 96-111.
