@@ -26,15 +26,7 @@ autoCovariance
 PACF
 ```
 
-## Forecasting
 
-```@docs
-maForecast
-```
-
-```@docs
-armaForecast
-```
 
 
 ## Experimental

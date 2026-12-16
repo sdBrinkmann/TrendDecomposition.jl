@@ -33,7 +33,7 @@ arDurbinLevinson
 ```
 
 ## Moving Average Process MA(p)
-A moving average process, abbreviated as MA(q) can be estimated by maximum likelihood using the Newton-Raphson. This implementation follows Anderson[^1], for that reason  the parameters ``\theta`` are denoted here as ``\alpha``.
+A moving average process, abbreviated as MA(q) can be estimated by maximum likelihood using the Newton-Raphson procedure. This implementation follows Anderson[^1] work.
 ```@docs
 maNR
 ```
@@ -43,9 +43,8 @@ Mixed autoregressive and moving average process, abbreviated as ARMA(p, q) can b
 
 ### Newton-Raphson ML
 
-This estimation method was proposed by Åström and Torsten[^2] and specifically this implementation follows 
-the method proposed by Anderson[^1], for that reason the parameter ``\phi`` are denoted here as ``\beta`` and the parameters ``\theta`` as ``\alpha``,
-as in the original paper. The algorithms runs a multiple faster when using julia multi-threaded. 
+This estimation method was proposed by Åström and Torsten[^2] and specifically this implementation follows the method proposed by Anderson[^1]
+The algorithms runs a multiple times faster when using julia multi-threaded. 
 
 Normally, the algorithm converges very fast within 4 to 8 iterations, but sometimes the algorithm becomes unstable which could lead in this implementation to a singular matrix execption. In that case, choosing different starting points for the parameters can help to find a stable solution.
 
@@ -101,12 +100,13 @@ an inital estimator for the autoregressive parameters ``\phi`` have to be suppli
 ## Stationarity 
 
 ```@docs
-arStationary
+arStationarity
 ```
+
 
 ## Infinite Moving Average
 
-A stationary time series ``y_t`` as defined above can be alternativly written as an 
+A stationary time series ``y_t`` as defined above can be alternatively written as an 
 infinite moving average as 
 
 ```math
@@ -121,3 +121,26 @@ given the parameter vectors ``\phi`` and ``\theta``.
 calPsi
 ```
 
+## Invertibility 
+
+```@docs
+maInvertibility
+```
+
+```@docs
+maInvertible
+```
+
+## Forecasting
+
+```@docs
+armaForecast
+```
+
+```@docs
+maForecast
+```
+
+```@docs
+arForecast
+```

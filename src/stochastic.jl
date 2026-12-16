@@ -182,6 +182,32 @@ function maForecast(y :: Vector, θ :: Vector; h::Int = 1)
     return Y
 end
 
+
+"""
+    arForecast(y :: Vector, ϕ :: Vector; h::Int = 1)
+
+Forecast time series y (with length T) as an AR(p) process with parameter vector ϕ.
+The forecast horizon is given by h.
+
+Returns (hx1) vector of forecast values for time points T+1, ..., T+h.
+"""
+function arForecast(y :: Vector, ϕ :: Vector; h::Int = 1)
+    if h < 1
+        throw(ArgumentError("forecast horizion h has to be greater than 0"))
+    end
+    p = length(ϕ)
+    T = length(y)
+    Y = [y; zeros(Float64, h)]
+
+    ict = mean(y) * (1 - sum(ϕ))
+
+        for i in T+1:T+h
+            Y[i] = ϕ' * Y[i-1:-1:i-p]  + ict  
+        end
+   
+    return Y[T+1:T+h]
+end
+
 function bnNewbold(X :: Vector, p :: Int, q :: Int)
     
     n = length(X)

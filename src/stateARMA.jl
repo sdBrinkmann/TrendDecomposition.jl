@@ -338,7 +338,7 @@ end
 
 
 """
-    arStationary(ϕ :: Vector)
+    arStationarity(ϕ :: Vector)
 
 Tests whether an autoregressive process with given parameters ϕ₁,ϕ₂,..,ϕₚ
 is stationary.
@@ -346,7 +346,7 @@ is stationary.
 Returns a boolean.
 
 """
-function arStationary(ϕ :: Vector)
+function arStationarity(ϕ :: Vector)
 
     p = length(ϕ) 
     F = zeros(Float64, p, p)
@@ -364,3 +364,81 @@ function arStationary(ϕ :: Vector)
 end
 
 
+"""
+    maInvertibility(θ :: Vector)
+
+Tests whether a MA(q) process with given parameters θ is invertible.
+
+Returns a boolean.
+
+"""
+function maInvertibility(θ :: Vector)
+
+    q = length(θ) 
+    C = zeros(Float64, q, q)
+    
+    for i in 1:q-1
+        C[i+1, i] = 1.0
+    end
+
+    if q > 0
+        for i in 1:q
+            C[1, i] = -θ[i]
+        end
+    end
+    return all(abs.(eigvals(C)) .< 1.0)
+end
+
+
+
+"""
+    maInvertible(θ :: Vector)
+
+Transforms MA(q) process parameters θ to invertible representation 
+
+Returns transformed parameters θ
+
+"""
+function maInvertible(θ :: Vector)
+    q = length(θ) 
+    C = zeros(Float64, q, q)
+    
+    for i in 1:q-1
+        C[i+1, i] = 1.0
+    end
+
+    if q > 0
+        for i in 1:q
+            C[1, i] = -θ[i]
+        end
+    end
+
+    λ = eigvals(C)
+    
+    invert = false
+    for i in 1:q
+        if abs(λ[i]) > 1.
+            λ[i] = 1 / λ[i]
+            invert = true
+        end
+    end
+    
+    if invert == false
+        return θ
+    end
+
+    if q == 1
+        return λ
+    elseif q == 2
+        return real.([sum(-λ), prod(λ)])
+    else
+        
+        a = [1.]
+
+        for el in λ
+            a = [a; 0] - [0; a * el]
+        end
+        
+        return real.(a[2:end])
+    end
+end

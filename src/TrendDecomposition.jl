@@ -61,9 +61,12 @@ export
     maNR,
     armaForecast,
     maForecast,
+    arForecast,
 
     armaJones,
     calPsi,
-    arStationary
+    arStationarity,
+    maInvertibility,
+    maInvertible
 
 end # module

@@ -73,16 +73,16 @@ function mulLL(a::Vector, b::Vector, l::Int, k::Int, T::Int)
 end
 
 """
-    maNR(y :: Vector, q::Int = 1; iter::Int = 5, α = fill(0.2, q)) 
+    maNR(y :: Vector, q::Int = 1; iter::Int = 5, θ = fill(0.2, q)) 
 
 Estimates a MA(q) model using the maximum likelihood function and
 the Newton-Raphson procedure.
 
-Returns a tuple, (α, σ) where α is the (qx1) vector containing the MA  coeffients,
+Returns a tuple, (θ, σ) where θ is the (qx1) vector containing the MA  coeffients,
 and σ is the estimated variance. 
 """
-function maNR(y :: Vector, q::Int = 1; iter::Int = 5, α = fill(0.2, q))
-
+function maNR(y :: Vector, q::Int = 1; iter::Int = 5, θ = fill(0.2, q))
+    α = θ
     if q < 1
         throw(DomainError(q, "Order q has to be a positive integer"))
     end
@@ -124,16 +124,16 @@ end
 
 
 """
-    armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, α = fill(0.4, q), β=[-1.])
+    armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, ϕ=[-1.], θ = fill(0.4, q))
 
 Estimates an ARMA(p, q) model using the maximum likelihood function and
 the Newton-Raphson procedure.
 
 Both p and q have to be greater equal than one.
 
-Returns a tuple, (β, α, σ) where β and α are the vectors containing the p AR and q MA coefficients respectively, and σ is the estimated variance. 
+Returns a tuple, (ϕ, θ, σ) where ϕ and θ are the vectors containing the p AR and q MA coefficients respectively, and σ is the estimated variance. 
 """
-function armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, α = fill(0.4, q), β=[-1.])
+function armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, ϕ=[-1.], θ = fill(0.4, q))
 
     if q < 1
         throw(DomainError(q, "Order q and p both have to be a positive integer"))
@@ -142,6 +142,9 @@ function armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, α = fill(0.
     if p < 1
         throw(DomainError(p, "Order q and p both have to be a positive integer"))
     end
+
+    β = ϕ
+    α = θ
     
     T :: Int = length(y)
     #α :: Vector{Float64} = fill(0.0, q)
@@ -154,6 +157,7 @@ function armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, α = fill(0.
 
     qvec = Vector{Float64}(undef, q)
     pvec = Vector{Float64}(undef, p)
+    #sol = zeros(Float64, p+q)
 
     Φ = zeros(Float64, q, q)
     Ψ = zeros(Float64, p, p)
@@ -200,9 +204,10 @@ function armaNR(y :: Vector, p::Int = 1, q::Int = 1; iter::Int = 5, α = fill(0.
         end 
             
         sol = [Φ Ω; Ω' Ψ] \ [qvec; pvec]
+
         
-        α = α .+ sol[1:q]
-        β = β .+ sol[q+1:end]      
+        α .= α .+ sol[1:q]
+        β .= β .+ sol[q+1:end]      
     end
     
     colInv!(a, α, q, T)
