@@ -317,8 +317,11 @@ end
     armaForecast(y, [0.0], [0.5]) == maForecast(y, [0.5])
 
 
-    @test arStationary([1.2, 3.0]) == false
-    @test arStationary([0.2, .5]) == true
+    @test arStationarity([1.2, 3.0]) == false
+    @test arStationarity([0.2, .5]) == true
+
+    @test maInvertibility([10, 30]) == false
+    @test maInvertibility(maInvertible([10, 30])) 
 
     Y = [3.24, 1.643, 2.521, 3.122, 3.788, 2.706, 4.016, 5.656,
          6.467, 7.047, 4.284, 2.587, -0.421, 0.149, -1.012]
@@ -346,4 +349,6 @@ end
         8.742 8.802 8.082]
 
     @test isapprox(T, S, atol=0.1)
+
+   
 end

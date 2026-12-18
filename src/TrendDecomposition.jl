@@ -65,6 +65,7 @@ export
 
     armaJones,
     calPsi,
+    calPi,
     arStationarity,
     maInvertibility,
     maInvertible

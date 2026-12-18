@@ -67,8 +67,7 @@ The ML function is derived by using the Kalman recursion as explained by Jones[^
 
 The initial covariance matrix is calculated as proposed by Akaike[^4].
 
-For optimization the optim.jl package is used and serveral methods - `:NelderMead`, `:LBFGS`, `:Box` - can be choosen. Most methods use the so called Jones reparametrization, except the box constrained method `:Box`, which
-restrains the parameter space between -1.0 and 1.0.
+For optimization the optim.jl package is used and serveral methods - `:NelderMead`, `:LBFGS`, `:Box` - can be chosen. Most methods use the so called Jones reparametrization, except the box constrained method `:Box`, which restrains the parameter space between -1.0 and 1.0.
 
 Two time series textbooks, one by Box, Jenkins et al.[^5] and the other by Fuller[^6], give a short and
 concise explanation of the specific state-space representation used here.  
@@ -114,7 +113,7 @@ infinite moving average as
 ```
 
 where generally ``\psi_{0}`` is defined as ``1``. 
-`calPsi` calculates the first i=1 to i=max(p, q) parameters ``\psi_{i}`` (excluding ``\psi_{0}``),
+`calPsi` calculates the first i=1 to i=maxLag parameters ``\psi_{i}`` (excluding ``\psi_{0}``),
 given the parameter vectors ``\phi`` and ``\theta``.
 
 ```@docs
@@ -129,6 +128,25 @@ maInvertibility
 
 ```@docs
 maInvertible
+```
+
+### Inverted Form
+
+An ARMA process ``y_t`` as defined above can be alternatively written as an 
+infinite autoregressive process as 
+
+```math
+	y_{t} = \sum_{i=1}^{\infty} \pi_{i} y_{t-i} + \epsilon_{t},
+```
+
+as long as the MA coefficients meet the condition of invertibility (see above). 
+`calPi` calculates the first i=1 to i=maxLag parameters ``\pi_{i}``,
+given the parameter vectors ``\phi`` and ``\theta``.
+
+
+
+```@docs
+calPi
 ```
 
 ## Forecasting

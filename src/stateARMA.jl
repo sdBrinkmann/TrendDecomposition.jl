@@ -78,14 +78,15 @@ function manCov(p :: Int, q :: Int, ϕ::Vector, θ::Vector, ψ::Vector)
 
     if q > p
         for i in p+2:q+1
+            
             for j in 1:p
                 S[i] += ϕ[j] * S[i-j]
             end
             for k in (i-1):q
-                if i-1-k == 0
+                if k+1-i == 0
                     S[i] += θ[k]
                 else
-                    S[i] += θ[k] * ψ[i-1-k]
+                    S[i] += θ[k] * ψ[k-i+1]
                 end
             end
             
@@ -118,18 +119,18 @@ end
 
 
 """
-    calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector)
+    calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector; maxLag=max(q,p))
 
 Calculates parameters of an infinite moving average representation of an ARMA(p, q) model
-up to lag max(p, q). ψ₀ is not included, which is 1 in any case.
+up to lag maxLag. ψ₀ is not included, which is 1 in any case.
 
-Returns (max(p, q) x 1) vector of parameters. 
+Returns (maxLag x 1) vector of parameters. 
 
 """
-function calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector)
-    ψ = zeros(eltype(ϕ[1]), max(q, p))
+function calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector; maxLag=max(q,p))
+    ψ = zeros(eltype(ϕ[1]), maxLag)
     ψ[1] = ϕ[1] + θ[1]
-    for i in 2:q
+    for i in 2:min(q, maxLag)
         ψ[i] = θ[i]
         for j in 1:min(i, p)
             if i - j == 0
@@ -140,8 +141,8 @@ function calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector)
         end
     end
 
-    if q < p
-        for i in (q+1):p
+    if q < p || maxLag > q
+        for i in (q+1):maxLag
             for j in 1:min(i, p)
                 if i - j == 0
                     ψ[i] += ϕ[j] 
@@ -153,6 +154,45 @@ function calPsi(p::Int, q::Int, ϕ::Vector, θ::Vector)
     end
     return ψ
 end
+
+
+"""
+    calPi(p::Int, q::Int, ϕ::Vector, θ::Vector; maxLag=max(q,p))
+
+Calculates parameters of an infinite AR representation of an ARMA(p, q) model
+up to maxLag. π₀ is not included, which is 1 in any case.
+
+Returns (maxLag x 1) vector of parameters. 
+
+"""
+function calPi(p::Int, q::Int, ϕ::Vector, θ::Vector; maxLag=max(q,p))
+    Π = zeros(eltype(ϕ[1]), maxLag)
+    Π[1] = ϕ[1] + θ[1]
+    for i in 2:min(p, maxLag)
+        Π[i] = ϕ[i]
+        for j in 1:min(i, q)
+            if i - j == 0
+                Π[i] += θ[j] 
+            else
+                Π[i] += θ[j] * Π[i-j]
+            end
+        end
+    end
+
+    if p < q || maxLag > p
+        for i in (q+1):maxLag
+            for j in 1:min(i, p)
+                if i - j == 0
+                    Π[i] += θ[j] 
+                else
+                    Π[i] += θ[j] * Π[i-j]
+                end
+            end
+        end    
+    end
+    return Π
+end
+
 
 
 function armaStateML(x :: Vector, p :: Int, q :: Int, ϕ::Vector, θ::Vector; R=0.0)
@@ -176,7 +216,7 @@ function armaStateML(x :: Vector, p :: Int, q :: Int, ϕ::Vector, θ::Vector; R=
     sumV  = 0.0
     SSQ  = 0.0
 
-    ψ = calPsi(p, q, ϕ, θ)  
+    ψ = calPsi(p, q, ϕ, θ, maxLag=m-1)
     G = [1; ψ]
     GG = G * G'
     
